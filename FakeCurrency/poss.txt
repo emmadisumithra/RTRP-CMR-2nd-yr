@@ -1,0 +1,37 @@
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    int t;
+    scanf("%d", &t);
+
+    while (t--) {
+        int n;
+        scanf("%d", &n);
+
+        char X[200005];
+        scanf("%s", X);
+
+        int possible = 1;
+
+        for (int i = 0; i < n; i++) {
+            int remaining = n - i;
+
+            if (remaining % 2 == 1) {  // forced position
+                char expected = (i % 2 == 0) ? 'a' : 'b';
+
+                if (X[i] != '?' && X[i] != expected) {
+                    possible = 0;
+                    break;
+                }
+            }
+        }
+
+        if (possible)
+            printf("YES\n");
+        else
+            printf("NO\n");
+    }
+
+    return 0;
+}

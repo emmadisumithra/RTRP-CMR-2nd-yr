@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hospital DBMS Project</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#eef2f7; }
+header { background:#2c3e50; color:white; padding:15px; text-align:center; }
+nav { background:#34495e; padding:10px; text-align:center; }
+nav button { margin:5px; padding:10px; background:#1abc9c; color:white; border:none; }
+
+.section { display:none; padding:20px; }
+
+table {
+    width:90%; margin:auto;
+    border-collapse: collapse;
+    background:white;
+}
+th, td { padding:10px; border:1px solid #ddd; text-align:center; }
+th { background:#3498db; color:white; }
+
+input { padding:10px; margin:5px; }
+
+pre {
+    background:black;
+    color:lime;
+    padding:15px;
+    overflow:auto;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" style="text-align:center;margin-top:100px;">
+<h2>🏥 Login</h2>
+<input id="u" placeholder="Username"><br>
+<input id="p" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN -->
+<div id="main" style="display:none;">
+<header>Hospital Management System (DBMS Project)</header>
+
+<nav>
+<button onclick="show('dashboard')">Dashboard</button>
+<button onclick="show('add')">Add Patient</button>
+<button onclick="show('patients')">Patients</button>
+<button onclick="show('billing')">Billing</button>
+<button onclick="show('sql')">SQL Code</button>
+</nav>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section">
+<h2>Dashboard</h2>
+<p>Total Patients: <span id="pc"></span></p>
+<p>Total Revenue: ₹<span id="rev"></span></p>
+</div>
+
+<!-- ADD -->
+<div id="add" class="section">
+<h2>Add Patient</h2>
+<input id="name" placeholder="Name">
+<input id="age" placeholder="Age">
+<input id="gender" placeholder="Gender">
+<button onclick="addPatient()">Add</button>
+</div>
+
+<!-- PATIENTS -->
+<div id="patients" class="section">
+<h2>Patients Table</h2>
+<table id="pt"></table>
+</div>
+
+<!-- BILLING -->
+<div id="billing" class="section">
+<h2>Billing Table</h2>
+<table id="bt"></table>
+</div>
+
+<!-- SQL CODE -->
+<div id="sql" class="section">
+<h2>DBMS SQL CODE</h2>
+<pre>
+CREATE TABLE Patients (
+    patient_id INTEGER PRIMARY KEY,
+    name TEXT,
+    age INTEGER,
+    gender TEXT
+);
+
+CREATE TABLE Billing (
+    bill_id INTEGER PRIMARY KEY,
+    patient_id INTEGER,
+    amount INTEGER,
+    status TEXT
+);
+
+-- Trigger Example
+CREATE TRIGGER Auto_Billing
+AFTER INSERT ON Treatments
+BEGIN
+    INSERT INTO Billing VALUES (...);
+END;
+
+-- View Example
+CREATE VIEW Billing_Report AS
+SELECT name, amount FROM Billing;
+</pre>
+</div>
+
+</div>
+
+<script>
+
+// LOGIN
+function login(){
+let u=document.getElementById("u").value.trim().toLowerCase();
+let p=document.getElementById("p").value.trim();
+
+if(u=="admin" && p=="1234"){
+document.getElementById("login").style.display="none";
+document.getElementById("main").style.display="block";
+show("dashboard");
+load();
+}else alert("Invalid");
+}
+
+// NAV
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.style.display="none");
+document.getElementById(id).style.display="block";
+}
+
+// DATABASE (SIMULATION)
+let patients=[
+{id:1,name:"Ravi",age:25,gender:"Male"},
+{id:2,name:"Sita",age:30,gender:"Female"}
+];
+
+let billing=[
+{name:"Ravi",amount:2000,status:"Pending"},
+{name:"Sita",amount:800,status:"Pending"}
+];
+
+// LOAD DATA
+function load(){
+
+let pt=document.getElementById("pt");
+pt.innerHTML="<tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th></tr>";
+
+patients.forEach(p=>{
+pt.innerHTML+=`<tr><td>${p.id}</td><td>${p.name}</td><td>${p.age}</td><td>${p.gender}</td></tr>`;
+});
+
+let bt=document.getElementById("bt");
+bt.innerHTML="<tr><th>Name</th><th>Amount</th><th>Status</th><th>Action</th></tr>";
+
+billing.forEach((b,i)=>{
+bt.innerHTML+=`<tr>
+<td>${b.name}</td>
+<td>${b.amount}</td>
+<td id="s${i}">${b.status}</td>
+<td><button onclick="pay(${i})">Pay</button></td>
+</tr>`;
+});
+
+// Dashboard
+document.getElementById("pc").innerText=patients.length;
+let total=billing.reduce((sum,b)=>sum+b.amount,0);
+document.getElementById("rev").innerText=total;
+
+}
+
+// INSERT (LIKE SQL INSERT)
+function addPatient(){
+let name=document.getElementById("name").value;
+let age=document.getElementById("age").value;
+let gender=document.getElementById("gender").value;
+
+let id=patients.length+1;
+patients.push({id,name,age,gender});
+
+// AUTO BILL (LIKE TRIGGER)
+billing.push({name,amount:1000,status:"Pending"});
+
+alert("Inserted (SQL Simulation)");
+load();
+}
+
+// UPDATE (PAYMENT)
+function pay(i){
+billing[i].status="Paid";
+document.getElementById("s"+i).innerText="Paid";
+alert("Updated");
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Hospital Management System</title>
+
+<style>
+body { font-family: Arial; margin:0; background:#eef2f7; }
+
+header {
+    background:#0d3b66;
+    color:white;
+    padding:18px;
+    text-align:center;
+    font-size:26px;
+}
+
+nav {
+    background:#1d3557;
+    padding:10px;
+    text-align:center;
+}
+
+nav button {
+    margin:5px;
+    padding:12px 18px;
+    background:#2a9d8f;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+
+.section { display:none; padding:25px; text-align:center; }
+
+input, select {
+    padding:12px;
+    margin:6px;
+    width:220px;
+}
+
+button.main {
+    background:green;
+    padding:12px 20px;
+    color:white;
+    border:none;
+}
+
+table {
+    width:95%;
+    margin:auto;
+    border-collapse: collapse;
+    background:white;
+}
+
+th, td {
+    padding:12px;
+    border:1px solid #ddd;
+}
+
+th { background:#2a9d8f; color:white; }
+
+.receipt {
+    border:2px solid black;
+    width:350px;
+    margin:auto;
+    padding:20px;
+    background:white;
+    font-size:16px;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" style="text-align:center;margin-top:120px;">
+<h2>🏥 Reception Login</h2>
+<input id="u" placeholder="Username"><br>
+<input id="p" placeholder="Password"><br>
+<button onclick="login()">Login</button>
+</div>
+
+<!-- MAIN -->
+<div id="main" style="display:none;">
+
+<header>🏥 Hospital Management System</header>
+
+<nav>
+<button onclick="show('addPatient')">Add Patient</button>
+<button onclick="show('appointment')">Appointment</button>
+<button onclick="show('billing')">Billing</button>
+<button onclick="show('receipt')">Receipt</button>
+<button onclick="show('view')">Records</button>
+</nav>
+
+<!-- ADD PATIENT -->
+<div id="addPatient" class="section">
+<h2>Add Patient</h2>
+<input id="pname" placeholder="Name">
+<input id="age" placeholder="Age">
+
+<select id="gender">
+<option value="">Select Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+
+<br>
+<button class="main" onclick="insertPatient()">Save & Next →</button>
+</div>
+
+<!-- APPOINTMENT -->
+<div id="appointment" class="section">
+<h2>Book Appointment</h2>
+
+<p id="selectedPatient"></p>
+
+<select id="doctor">
+<option>Dr. Ramesh (Cardiologist)</option>
+<option>Dr. Priya (Dermatologist)</option>
+<option>Dr. Arun (Orthopedic)</option>
+<option>Dr. Kavya (Pediatrician)</option>
+<option>Dr. Rahul (General Physician)</option>
+</select>
+
+<input id="date" type="date">
+<input id="time" type="time">
+
+<br>
+<button class="main" onclick="insertAppointment()">Book & Next →</button>
+</div>
+
+<!-- BILLING -->
+<div id="billing" class="section">
+<h2>Generate Bill</h2>
+
+<p id="billPatient"></p>
+
+<input id="doctorFee" placeholder="Doctor Fee">
+<input id="tablets" placeholder="Tablets Cost">
+<input id="scan" placeholder="Scanning Fee">
+
+<br>
+<button class="main" onclick="insertBill()">Generate & Next →</button>
+</div>
+
+<!-- RECEIPT -->
+<div id="receipt" class="section">
+<h2>Receipt</h2>
+
+<div class="receipt">
+<h3>🏥 Hospital Receipt</h3>
+<p id="rName"></p>
+<p id="rDoctor"></p>
+<p id="rDate"></p>
+<p id="rTime"></p>
+<hr>
+<p id="rFee"></p>
+<p id="rTab"></p>
+<p id="rScan"></p>
+<h3 id="rTotal"></h3>
+</div>
+
+<br>
+<button onclick="window.print()">🖨 Print</button>
+</div>
+
+<!-- RECORDS -->
+<div id="view" class="section">
+<h2>All Records</h2>
+
+<h3>Patients</h3>
+<table id="pt"></table>
+
+<h3>Appointments</h3>
+<table id="at"></table>
+
+<h3>Billing</h3>
+<table id="bt"></table>
+</div>
+
+</div>
+
+<script>
+
+// REFERENCES
+const uInput=document.getElementById("u");
+const pInput=document.getElementById("p");
+const loginDiv=document.getElementById("login");
+const main=document.getElementById("main");
+
+// LOGIN
+function login(){
+let u=uInput.value.trim().toLowerCase();
+let p=pInput.value.trim();
+
+if(u=="admin" && p=="1234"){
+loginDiv.style.display="none";
+main.style.display="block";
+show("addPatient");
+}else alert("Invalid Login");
+}
+
+// NAVIGATION
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.style.display="none");
+document.getElementById(id).style.display="block";
+loadTables();
+}
+
+// DBMS SIMULATION
+let Patients=[], Appointments=[], Bills=[];
+let currentPatient=null;
+
+// INSERT PATIENT
+function insertPatient(){
+
+if(!pname.value || !age.value || !gender.value){
+alert("Please fill all fields");
+return;
+}
+
+currentPatient = {
+id: Patients.length+1,
+name: pname.value,
+age: age.value,
+gender: gender.value
+};
+
+Patients.push(currentPatient);
+
+alert("✅ Patient Saved Successfully!");
+
+selectedPatient.innerText="Patient: "+currentPatient.name;
+
+show("appointment");
+}
+
+// INSERT APPOINTMENT
+function insertAppointment(){
+
+if(!date.value || !time.value){
+alert("Please select date & time");
+return;
+}
+
+let data={
+name: currentPatient.name,
+doctor: doctor.value,
+date: date.value,
+time: time.value
+};
+
+Appointments.push(data);
+
+alert("✅ Appointment Booked!");
+
+billPatient.innerText="Patient: "+currentPatient.name;
+
+show("billing");
+}
+
+// INSERT BILL
+function insertBill(){
+
+let fee=parseInt(doctorFee.value||0);
+let tab=parseInt(tablets.value||0);
+let scanFee=parseInt(scan.value||0);
+
+let total=fee+tab+scanFee;
+
+let bill={
+name: currentPatient.name,
+fee, tab, scanFee, total
+};
+
+Bills.push(bill);
+
+alert("✅ Billing Generated Successfully!");
+
+// RECEIPT
+rName.innerText="Name: "+bill.name;
+rDoctor.innerText="Doctor: "+doctor.value;
+rDate.innerText="Date: "+date.value;
+rTime.innerText="Time: "+time.value;
+
+rFee.innerText="Doctor Fee: ₹"+fee;
+rTab.innerText="Tablets: ₹"+tab;
+rScan.innerText="Scanning Fee: ₹"+scanFee;
+rTotal.innerText="Total: ₹"+total;
+
+show("receipt");
+}
+
+// LOAD TABLES
+function loadTables(){
+
+pt.innerHTML="<tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th></tr>";
+Patients.forEach(p=>{
+pt.innerHTML+=`<tr><td>${p.id}</td><td>${p.name}</td><td>${p.age}</td><td>${p.gender}</td></tr>`;
+});
+
+at.innerHTML="<tr><th>Name</th><th>Doctor</th><th>Date</th><th>Time</th></tr>";
+Appointments.forEach(a=>{
+at.innerHTML+=`<tr><td>${a.name}</td><td>${a.doctor}</td><td>${a.date}</td><td>${a.time}</td></tr>`;
+});
+
+bt.innerHTML="<tr><th>Name</th><th>Total Bill</th></tr>";
+Bills.forEach(b=>{
+bt.innerHTML+=`<tr><td>${b.name}</td><td>${b.total}</td></tr>`;
+});
+
+}
+
+</script>
+
+</body>
+</html>

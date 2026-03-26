@@ -1,0 +1,20 @@
+#include <stdio.h>
+
+int main() {
+    int t;
+    scanf("%d", &t);
+
+    while (t--) {
+        long long x, y;
+        scanf("%lld %lld", &x, &y);
+
+        long long value = x - 2*y;
+
+        if (value >= 0 && value % 3 == 0)
+            printf("YES\n");
+        else
+            printf("NO\n");
+    }
+
+    return 0;
+}
